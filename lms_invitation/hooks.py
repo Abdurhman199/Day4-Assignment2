@@ -5,6 +5,17 @@ app_description = "Second Assignment"
 app_email = "Abdurhman1199@hotmail.com"
 app_license = "mit"
 
+
+
+fixtures = [
+    {
+        "dt": "Custom Field",
+        "filters": [
+            ["dt", "=", "Student Enrollment"]
+        ]
+    }
+]
+
 # Apps
 # ------------------
 
