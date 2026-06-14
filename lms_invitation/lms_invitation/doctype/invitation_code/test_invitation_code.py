@@ -1,22 +1,26 @@
-# Copyright (c) 2026, Abdurhman Alkhaldi and Contributors
-# See license.txt
+# your_app/your_app/doctype/invitation_code/invitation_code.py
 
-# import frappe
-from frappe.tests import IntegrationTestCase
+import frappe
 
+def has_permission(doc, ptype, user):
+    user = user or frappe.session.user
 
-# On IntegrationTestCase, the doctype test records and all
-# link-field test record dependencies are recursively loaded
-# Use these module variables to add/remove to/from that list
-EXTRA_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
-IGNORE_TEST_RECORD_DEPENDENCIES = []  # eg. ["User"]
+    # Admin override
+    if "LMS Administrator" in frappe.get_roles(user):
+        return True
 
+    # Invitation Manager full access
+    if "Invitation Manager" in frappe.get_roles(user):
+        return True
 
+    # Instructor rule
+    if "LMS Instructor" in frappe.get_roles(user):
+        if not doc.course:
+            return False
 
-class IntegrationTestInvitationCode(IntegrationTestCase):
-	"""
-	Integration tests for InvitationCode.
-	Use this class for testing interactions between multiple components.
-	"""
+        course_owner = frappe.db.get_value("Course", doc.course, "owner_instructor")
+        return course_owner == user
 
-	pass
+    # Students blocked automatically
+    return False
+
